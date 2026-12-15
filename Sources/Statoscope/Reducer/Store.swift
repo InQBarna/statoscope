@@ -57,6 +57,19 @@ public final class Store<R: Reducer>: Statostore, ObservableObject {
         return applyChildSlots(&typedState)
     }
 
+    // A parent that writes into this store's state only to put a child in it (`state.mid?.leaf = ...`) means to create or replace
+    // that child, not this store. Its sign is a `@SubState` of `newState` assigned (dirty) with a value: a fresh `State()`, or one
+    // built with an initializer, has none, and one assigned `nil` (`state.mid?.leaf = nil`) is a reset, as in statoscope-kotlin.
+    // Then this store is kept, with what it injected, its running effects and its `defaultTrigger` not fired again, and only its
+    // dirty children are created or replaced, recursively. Returns their pending `defaultTrigger` firings, or nil when this is not a
+    // write-through and the caller has to recreate this store.
+    fileprivate func _applyWriteThrough(state newState: Any) -> [() -> Void]? {
+        guard var typedState = newState as? R.State else { return nil }
+        let written = R._childSlots.filter { $0.isDirty(typedState) }
+        guard !written.isEmpty, written.allSatisfy({ $0.isPresent(typedState) }) else { return nil }
+        return applyChildSlots(&typedState)
+    }
+
     // MARK: - Public API
 
     /// The state of this store and of everything live below it, with no injection from above.
@@ -143,6 +156,8 @@ public final class Store<R: Reducer>: Statostore, ObservableObject {
     // would for a genuinely new child. If a reducer wants to preserve something across being
     // recreated, that's its own responsibility to restore in its own defaultWhen (e.g. re-fetch
     // from a dependency), not something the framework carries over silently on its behalf.
+    // The one exception is a write-through (`state.mid?.leaf = ...`, see _applyWriteThrough): the
+    // child is kept and only what was written into it is created or replaced.
     //
     // Returns the defaultTrigger firings still to run — this level's new children first, then the
     // descendants that arrived pre-populated inside their state — so the outermost caller fires them
@@ -153,7 +168,12 @@ public final class Store<R: Reducer>: Statostore, ObservableObject {
         var nested: [() -> Void] = []
         for slot in R._childSlots {
             guard slot.isDirty(mutableState) else { continue }
-            if slot.isPresent(mutableState) {
+            if slot.isPresent(mutableState),
+               let existing = _childCache[slot.key] as? any _ChildCacheable,
+               let firings = existing._applyWriteThrough(state: slot.extractChildState(mutableState)) {
+                // A write-through (`state.mid?.leaf = ...`): the child is kept, only what was written into it changes
+                nested += firings
+            } else if slot.isPresent(mutableState) {
                 let child = slot.create(mutableState)
                 if let childNode = child as? any InjectionTreeNode {
                     childNode._parentNode = self
@@ -189,6 +209,7 @@ public final class Store<R: Reducer>: Statostore, ObservableObject {
 
 fileprivate protocol _ChildCacheable: AnyObject {
     func _applyChildSlotsRecursively(state: Any) -> [() -> Void]
+    func _applyWriteThrough(state: Any) -> [() -> Void]?
 }
 
 extension Store: _ChildCacheable {}
