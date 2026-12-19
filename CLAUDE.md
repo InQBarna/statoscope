@@ -172,7 +172,7 @@ struct ParentReducer {
 }
 ```
 
-Assigning a value creates (or replaces) the child `Store`; assigning `nil` destroys it. The parent accesses the live child via the macro-generated `store.children.child` accessor.
+Assigning a value creates (or replaces) the child `Store`; assigning `nil` destroys it. Writing a grandchild *through* a live child (`state.child?.grandchild = ...`) keeps the child's `Store` (its injections, effects and state) and only creates or replaces the grandchild; taking a grandchild to `nil` this way still recreates the child. The parent accesses the live child via the macro-generated `store.children.child` accessor.
 
 A child that needs read access to its parent's state declares `@SuperState`:
 
