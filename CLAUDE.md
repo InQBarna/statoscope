@@ -461,6 +461,8 @@ By default `runTest()` checks for pending effects at the end. Disable with `asse
 
 **Effects are NOT immediately triggered**: Effects enqueued during `update(_:)` are triggered after the method completes. The `effectsState` accumulates them during the update.
 
+**A throwing update commits nothing**: if a Reducer's `update()` throws, `send()` logs the error and the store keeps its previous state (`Store<R>` works on a copy), creates or removes no child, launches none of the effects it enqueued and cancels none of the ones it cancelled — same as statoscope-kotlin. What it injected stays. A classic Statostore mutates `self` directly, so its state changes before the throw do stay; only its effects are discarded.
+
 **Type erasure with AnyEffect**: Effects are type-erased to `AnyEffect<When>` internally. The original "pristine" effect is preserved for testing and comparison using `pristineEquals(_:)` and `pristineIs(_:)`.
 
 ## Project Status
