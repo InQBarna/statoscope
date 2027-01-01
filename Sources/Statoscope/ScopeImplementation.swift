@@ -62,8 +62,16 @@ extension ScopeImplementation {
         assert(effectsState.enquedEffects.count == 0)
         assert(effectsState.cancelledEffects.count == 0)
         effectsState._updating = true
-        try logStateAndDiffIfEnabled {
-            try updateUsingMiddlewares(when)
+        do {
+            try logStateAndDiffIfEnabled {
+                try updateUsingMiddlewares(when)
+            }
+        } catch {
+            // A throwing update commits no effect changes, like its state (Store<R> works on a copy) and like
+            // statoscope-kotlin: what it enqueued is never launched and what it cancelled keeps running. Left in
+            // place, they were launched by the next send() (and its assert fired in debug builds).
+            effectsState = EffectsState(snapshotEffects: effectsState.snapshotEffects)
+            throw error
         }
         effectsState._updating = false
         let copiedSnapshot = effectsState
