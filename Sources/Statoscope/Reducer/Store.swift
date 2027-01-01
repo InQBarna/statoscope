@@ -59,7 +59,7 @@ public final class Store<R: Reducer>: Statostore, ObservableObject {
 
     // A parent that writes into this store's state only to put a child in it (`state.mid?.leaf = ...`) means to create or replace
     // that child, not this store. Its sign is a `@SubState` of `newState` assigned (dirty) with a value: a fresh `State()`, or one
-    // built with an initializer, has none, and one assigned `nil` (`state.mid?.leaf = nil`) is a reset, as in statoscope-kotlin.
+    // built with an initializer, has none, and one assigned `nil` (`state.mid?.leaf = nil`) is a reset.
     // Then this store is kept, with what it injected, its running effects and its `defaultTrigger` not fired again, and only its
     // dirty children are created or replaced, recursively. Returns their pending `defaultTrigger` firings, or nil when this is not a
     // write-through and the caller has to recreate this store.
@@ -161,8 +161,7 @@ public final class Store<R: Reducer>: Statostore, ObservableObject {
     //
     // Returns the defaultTrigger firings still to run — this level's new children first, then the
     // descendants that arrived pre-populated inside their state — so the outermost caller fires them
-    // only after every level's state is committed (parity with statoscope-kotlin, which fires every
-    // activation).
+    // only after every level's state is committed.
     private func applyChildSlots(_ mutableState: inout R.State) -> [() -> Void] {
         var newChildren: [(AnyObject, AnyChildSlot<R.State>)] = []
         var nested: [() -> Void] = []

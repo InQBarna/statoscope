@@ -67,9 +67,8 @@ extension ScopeImplementation {
                 try updateUsingMiddlewares(when)
             }
         } catch {
-            // A throwing update commits no effect changes, like its state (Store<R> works on a copy) and like
-            // statoscope-kotlin: what it enqueued is never launched and what it cancelled keeps running. Left in
-            // place, they were launched by the next send() (and its assert fired in debug builds).
+            // A throwing update commits no effect changes, like its state (Store<R> works on a copy): what it
+            // enqueued is never launched and what it cancelled keeps running.
             effectsState = EffectsState(snapshotEffects: effectsState.snapshotEffects)
             throw error
         }

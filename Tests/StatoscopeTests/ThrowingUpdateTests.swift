@@ -1,9 +1,9 @@
 import XCTest
 @_spi(SCT) import Statoscope
 
-// PARITY_AUDIT.md Issue 20 (Kotlin: ThrowingUpdateTest): an update() that throws commits nothing — not the
+// An update() that throws commits nothing — not the
 // state it changed, not the children it assigned, not the effects it enqueued or cancelled. What it injected
-// stays, on both platforms.
+// stays.
 struct TUError: Error {}
 
 struct TUNeverEndingEffect: Effect, Equatable {
@@ -105,6 +105,6 @@ final class ThrowingUpdateTests: XCTestCase {
         store.send(.injectThenThrow)
         store.send(.read)
 
-        XCTAssertEqual(store.state.readStamp, "injected", "an injection is not part of the state: it is not undone (same in statoscope-kotlin)")
+        XCTAssertEqual(store.state.readStamp, "injected", "an injection is not part of the state: it is not undone")
     }
 }
