@@ -2,7 +2,7 @@ import XCTest
 import Statoscope
 
 // A descendant that arrives already populated inside a new subtree (a parent's update assigns a child whose state carries a grandchild)
-// is a new store like any other: its `defaultTrigger` fires too. Parity with statoscope-kotlin, which fires every activation.
+// is a new store like any other: its `defaultTrigger` fires too.
 // The triggers run only after every level's state is committed, so a trigger reading `@SuperState` sees the final tree.
 enum NestedDefaultTrigger {
     @Reducer struct Leaf {

@@ -3,7 +3,6 @@ import Statoscope
 
 // A grandparent's `state` must carry the whole live tree below it, not only its direct children's
 // own fields: `state.child?.grandchild` is what a reducer reads to react to a descendant.
-// (Kotlin mirrors descendants up to the root; PARITY_AUDIT.md Issue 17 and 21.)
 //
 // `state` is `_treeState` (own state plus every live descendant) plus what is injected from above; a parent embeds a child's `_treeState`,
 // never its `state`, so `@SuperState` (child -> parent's `state`) and the embedding (parent -> child's `_treeState`) never recurse into each other.

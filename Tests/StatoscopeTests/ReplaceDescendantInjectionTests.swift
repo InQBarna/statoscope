@@ -1,7 +1,7 @@
 import XCTest
 @_spi(SCT) import Statoscope
 
-// PARITY_AUDIT.md Issue 21 (Kotlin: ReplaceDescendantInjectionTest): a root that replaces a grandchild by
+// A root that replaces a grandchild by
 // writing through the middle level (`state.mid?.leaf = ...`) keeps the middle store: its injections, running
 // effects and state stay, its defaultTrigger doesn't fire again, and only the grandchild is replaced.
 struct RDIStamp: Injectable, Equatable {
@@ -107,7 +107,7 @@ final class ReplaceDescendantInjectionTests: XCTestCase {
         root.send(.removeLeafThroughMid)
         let mid2 = root.children.mid!
 
-        XCTAssertFalse(mid1 === mid2, "a child taken to nil is a reset, as in statoscope-kotlin: the middle is recreated, as before")
+        XCTAssertFalse(mid1 === mid2, "a child taken to nil is a reset: the middle is recreated")
         XCTAssertNil(mid2.children.leaf)
     }
 
